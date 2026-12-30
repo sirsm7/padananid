@@ -1,122 +1,166 @@
-import { loadAppConfig } from '../config.js';
+import { loadAppConfig } from "../config.js";
 
 let supabaseClient = null;
 
 export const initSupabaseClient = async () => {
-    if (supabaseClient) {
-        return supabaseClient;
-    }
-
-    const env = await loadAppConfig();
-
-    supabaseClient = window.supabase.createClient(
-        env.SUPABASE_URL,
-        env.SUPABASE_ANON_KEY,
-        {
-            db: {
-                schema: env.SUPABASE_SCHEMA
-            }
-        }
-    );
-
+  if (supabaseClient) {
     return supabaseClient;
+  }
+
+  const env = await loadAppConfig();
+
+  supabaseClient = window.supabase.createClient(
+    env.SUPABASE_URL,
+    env.SUPABASE_ANON_KEY,
+    {
+      db: {
+        schema: env.SUPABASE_SCHEMA,
+      },
+    },
+  );
+
+  return supabaseClient;
 };
 
 export const getSupabaseClient = () => supabaseClient;
 
 export const checkSupabaseConnection = async () => {
-    try {
-        const client = await initSupabaseClient();
-        const { error } = await client
-            .from('delima_salinan_admin')
-            .select('id')
-            .limit(1);
+  try {
+    const client = await initSupabaseClient();
+    const { error } = await client
+      .from("delima_data_sekolah")
+      .select("kod_sekolah")
+      .limit(1);
 
-        if (error) {
-            console.error('Ralat Sambungan Supabase:', error.message);
-            return false;
-        }
-        return true;
-    } catch (err) {
-        console.error('Ralat Kritikal Sistem Supabase:', err);
-        return false;
+    if (error) {
+      console.error("Ralat Sambungan Supabase:", error.message);
+      return false;
     }
+    return true;
+  } catch (err) {
+    console.error("Ralat Kritikal Sistem Supabase:", err);
+    return false;
+  }
 };
 
 export const fetchSchoolsList = async () => {
-    try {
-        const client = await initSupabaseClient();
-        const { data, error } = await client
-            .from('delima_data_sekolah')
-            .select('kod_sekolah, kod_ou, nama_sekolah')
-            .order('nama_sekolah', { ascending: true });
+  try {
+    const client = await initSupabaseClient();
+    const { data, error } = await client
+      .from("delima_data_sekolah")
+      .select("kod_sekolah, kod_ou, nama_sekolah")
+      .order("nama_sekolah", { ascending: true });
 
-        if (error) throw new Error(`Gagal menarik senarai sekolah: ${error.message}`);
-        return data || [];
-    } catch (err) {
-        console.error('Ralat Fetch Schools:', err);
-        throw err;
-    }
+    if (error)
+      throw new Error(`Gagal menarik senarai sekolah: ${error.message}`);
+    return data || [];
+  } catch (err) {
+    console.error("Ralat Fetch Schools:", err);
+    throw err;
+  }
 };
 
-export const fetchDelimaDataByOU = async (kodOU) => {
-    try {
-        if (!kodOU) throw new Error('Parameter kod OU diperlukan.');
+export const fetchDelimaDataByOU = async (kodSekolah) => {
+  try {
+    const normalizedCode = String(kodSekolah || "")
+      .trim()
+      .toUpperCase();
+    if (!normalizedCode) throw new Error("Parameter kod sekolah diperlukan.");
 
-        const client = await initSupabaseClient();
-        const { data, error } = await client
-            .from('delima_salinan_admin')
-            .select('id, kod_sekolah, nama_sekolah, nama_penuh, emel, ou, kategori, status')
-            .ilike('ou', `%${kodOU}%`);
+    const client = await initSupabaseClient();
+    const pageSize = 1000;
+    const maxOffset = 4000;
+    let offset = 0;
+    let allRows = [];
 
-        if (error) throw new Error(`Gagal menarik data sekolah spesifik: ${error.message}`);
-        return data || [];
-    } catch (err) {
-        console.error('Ralat Fetch Data By OU:', err);
-        throw err;
+    while (offset <= maxOffset) {
+      const { data, error } = await client.rpc("padananid_data_sekolah", {
+        p_kod_sekolah: normalizedCode,
+        p_offset: offset,
+        p_limit: pageSize,
+      });
+
+      if (error)
+        throw new Error(
+          `Gagal menarik data sekolah spesifik: ${error.message}`,
+        );
+
+      const rows = Array.isArray(data) ? data : [];
+      if (rows.length === 0) break;
+
+      allRows = allRows.concat(rows);
+      if (rows.length < pageSize) break;
+      offset += pageSize;
     }
+
+    return allRows;
+  } catch (err) {
+    console.error("Ralat Fetch Data By OU:", err);
+    throw err;
+  }
 };
 
-export const fetchFallbackData = async (unmatchedNames, kodOU) => {
-    try {
-        if (!unmatchedNames || unmatchedNames.length === 0) return [];
+export const fetchFallbackData = async (unmatchedNames, kodSekolah) => {
+  try {
+    if (!Array.isArray(unmatchedNames) || unmatchedNames.length === 0)
+      return [];
 
-        const client = await initSupabaseClient();
-        let allFallbackData = [];
-        const chunkSize = 25;
+    const uniqueNames = [
+      ...new Set(
+        unmatchedNames
+          .map((name) =>
+            String(name || "")
+              .replace(/[,()]/g, " ")
+              .trim(),
+          )
+          .filter(
+            (name) =>
+              name.length <= 100 &&
+              name.replace(/\s+/g, "").length >= 5 &&
+              /[\p{L}\p{N}]{3,}/u.test(name),
+          ),
+      ),
+    ];
 
-        for (let i = 0; i < unmatchedNames.length; i += chunkSize) {
-            const chunk = unmatchedNames.slice(i, i + chunkSize);
+    if (uniqueNames.length === 0) return [];
 
-            const orQueryString = chunk.map(name => {
-                const wildcardName = name.replace(/[,()]/g, ' ').trim().replace(/\s+/g, '%');
-                return `nama_penuh.ilike.%${wildcardName}%`;
-            }).join(',');
+    const normalizedExcludeCode = String(kodSekolah || "")
+      .trim()
+      .toUpperCase();
+    const client = await initSupabaseClient();
+    const allFallbackData = [];
+    const seenEmails = new Set();
+    const chunkSize = 25;
 
-            let query = client
-                .from('delima_salinan_admin')
-                .select('id, kod_sekolah, nama_sekolah, nama_penuh, emel, ou, kategori, status')
-                .or(orQueryString);
+    for (let i = 0; i < uniqueNames.length; i += chunkSize) {
+      const chunk = uniqueNames.slice(i, i + chunkSize);
 
-            if (kodOU) {
-                query = query.not('ou', 'ilike', `%${kodOU}%`);
-            }
+      const { data, error } = await client.rpc("padananid_cari_fallback", {
+        p_names: chunk,
+        p_exclude_kod_sekolah: normalizedExcludeCode || null,
+      });
 
-            const { data, error } = await query;
+      if (error) {
+        console.warn("Amaran Fallback Fetch (RPC):", error.message);
+        continue;
+      }
 
-            if (error) {
-                console.warn('Amaran Fallback Fetch (Wildcard OR):', error.message);
-                continue;
-            }
-
-            if (data && data.length > 0) {
-                allFallbackData = allFallbackData.concat(data);
-            }
+      const rows = Array.isArray(data) ? data : [];
+      for (const row of rows) {
+        const emailKey = String(row.emel || "")
+          .trim()
+          .toLowerCase();
+        if (emailKey) {
+          if (seenEmails.has(emailKey)) continue;
+          seenEmails.add(emailKey);
         }
-
-        return allFallbackData;
-    } catch (err) {
-        console.error('Ralat Kritikal Fallback Fetch:', err);
-        return [];
+        allFallbackData.push(row);
+      }
     }
+
+    return allFallbackData;
+  } catch (err) {
+    console.error("Ralat Kritikal Fallback Fetch:", err);
+    return [];
+  }
 };
