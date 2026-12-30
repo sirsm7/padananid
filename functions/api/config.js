@@ -25,5 +25,6 @@ export async function onRequestGet(context) {
     SUPABASE_URL: supabaseUrl,
     SUPABASE_ANON_KEY: supabaseAnonKey,
     SUPABASE_SCHEMA: supabaseSchema,
+    TURNSTILE_SITE_KEY: turnstileSiteKey,
   });
 }
