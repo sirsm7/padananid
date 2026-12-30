@@ -16,6 +16,7 @@ export async function onRequestGet(context) {
     .replace(/\/+$/, "");
   const supabaseAnonKey = String(env.SUPABASE_ANON_KEY || "").trim();
   const supabaseSchema = String(env.SUPABASE_SCHEMA || "").trim();
+  const turnstileSiteKey = String(env.TURNSTILE_SITE_KEY || "").trim();
 
   if (!supabaseUrl || !supabaseAnonKey || !supabaseSchema) {
     return jsonNoStore({ ok: false, error: "config_incomplete" }, 500);
