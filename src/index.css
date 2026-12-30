@@ -1,0 +1,314 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display:
+    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-sans:
+    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-structural: var(--surface-structural);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-on-accent: var(--ink-on-accent);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-strong: var(--border-strong);
+
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-primary-soft: var(--accent-primary-soft);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-accent-secondary-soft: var(--accent-secondary-soft);
+  --color-accent-tertiary: var(--accent-tertiary);
+  --color-accent-tertiary-soft: var(--accent-tertiary-soft);
+
+  --color-hero-start: var(--hero-start);
+  --color-hero-mid: var(--hero-mid);
+  --color-hero-end: var(--hero-end);
+
+  --color-card-tint-indigo: var(--card-tint-indigo);
+  --color-card-tint-teal: var(--card-tint-teal);
+  --color-card-tint-emerald: var(--card-tint-emerald);
+  --color-card-tint-amber: var(--card-tint-amber);
+  --color-card-tint-rose: var(--card-tint-rose);
+
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-ink: var(--info-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+  --color-critical: var(--critical);
+  --color-critical-soft: var(--critical-soft);
+  --color-critical-ink: var(--critical-ink);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-ink: var(--neutral-ink);
+
+  --shadow-card-primary: var(--elevation-card-primary);
+  --shadow-card-accent: var(--elevation-card-accent);
+
+  --animate-fade-in: fade-in 180ms ease-out both;
+  --animate-fade-in-up: fade-in-up 220ms ease-out both;
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+}
+
+:root {
+  color-scheme: light;
+  --surface-canvas: #e8eef7;
+  --surface-structural: #dfe7f5;
+  --surface-elevated: #fcfdff;
+  --ink: #0f172a;
+  --ink-muted: #334155;
+  --ink-on-accent: #ffffff;
+  --border-subtle: #cbd5e1;
+  --border-strong: #94a3b8;
+
+  --accent-primary: #4338ca;
+  --accent-primary-soft: #e0e7ff;
+  --accent-secondary: #0f766e;
+  --accent-secondary-soft: #ccfbf1;
+  --accent-tertiary: #b45309;
+  --accent-tertiary-soft: #fef3c7;
+
+  --hero-start: #3730a3;
+  --hero-mid: #4338ca;
+  --hero-end: #0f766e;
+
+  --card-tint-indigo: #e0e7ff;
+  --card-tint-teal: #ccfbf1;
+  --card-tint-emerald: #d1fae5;
+  --card-tint-amber: #fef3c7;
+  --card-tint-rose: #ffe4e6;
+
+  --info: #0369a1;
+  --info-soft: #e0f2fe;
+  --info-ink: #075985;
+  --success: #047857;
+  --success-soft: #d1fae5;
+  --success-ink: #065f46;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --warning-ink: #92400e;
+  --critical: #be123c;
+  --critical-soft: #ffe4e6;
+  --critical-ink: #9f1239;
+  --neutral: #475569;
+  --neutral-soft: #e2e8f0;
+  --neutral-ink: #334155;
+
+  --elevation-card-primary: 0 4px 16px -4px rgb(67 56 202 / 0.12);
+  --elevation-card-accent: 0 10px 26px -8px rgb(15 118 110 / 0.24);
+}
+
+html.dark {
+  color-scheme: dark;
+  --surface-canvas: #0b1120;
+  --surface-structural: #10182b;
+  --surface-elevated: #151e32;
+  --ink: #f1f5f9;
+  --ink-muted: #94a3b8;
+  --ink-on-accent: #f8fafc;
+  --border-subtle: #24324d;
+  --border-strong: #3b4f73;
+
+  --accent-primary: #818cf8;
+  --accent-primary-soft: #1e1b4b;
+  --accent-secondary: #2dd4bf;
+  --accent-secondary-soft: #134e4a;
+  --accent-tertiary: #fbbf24;
+  --accent-tertiary-soft: #451a03;
+
+  --hero-start: #312e81;
+  --hero-mid: #3730a3;
+  --hero-end: #115e59;
+
+  --card-tint-indigo: #1e1b4b;
+  --card-tint-teal: #134e4a;
+  --card-tint-emerald: #064e3b;
+  --card-tint-amber: #451a03;
+  --card-tint-rose: #4c0519;
+
+  --info: #38bdf8;
+  --info-soft: #0c4a6e;
+  --info-ink: #7dd3fc;
+  --success: #34d399;
+  --success-soft: #064e3b;
+  --success-ink: #6ee7b7;
+  --warning: #fbbf24;
+  --warning-soft: #451a03;
+  --warning-ink: #fcd34d;
+  --critical: #fb7185;
+  --critical-soft: #4c0519;
+  --critical-ink: #fda4af;
+  --neutral: #94a3b8;
+  --neutral-soft: #1e293b;
+  --neutral-ink: #cbd5e1;
+
+  --elevation-card-primary: 0 6px 20px -6px rgb(2 6 23 / 0.5);
+  --elevation-card-accent: 0 12px 30px -8px rgb(45 212 191 / 0.18);
+}
+
+@layer base {
+  html {
+    overflow-x: clip;
+  }
+
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+    font-family: var(--font-sans);
+    background-color: var(--surface-canvas);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+.app-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 0.625rem;
+  border: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: var(--neutral-soft);
+}
+
+.app-progress::-webkit-progress-bar {
+  border-radius: 9999px;
+  background-color: var(--neutral-soft);
+}
+
+.app-progress::-webkit-progress-value {
+  border-radius: 9999px;
+  background-image: linear-gradient(
+    90deg,
+    var(--hero-start),
+    var(--accent-primary),
+    var(--accent-secondary)
+  );
+  transition: width 300ms ease-out;
+}
+
+.app-progress::-moz-progress-bar {
+  border-radius: 9999px;
+  background-image: linear-gradient(
+    90deg,
+    var(--hero-start),
+    var(--accent-primary),
+    var(--accent-secondary)
+  );
+  transition: width 300ms ease-out;
+}
+
+.skeleton-surface {
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-structural) 25%,
+    var(--surface-elevated) 50%,
+    var(--surface-structural) 75%
+  );
+  background-size: 200% 100%;
+}
+
+dialog.app-dialog {
+  margin: auto;
+  max-height: calc(100dvh - 2rem);
+  width: min(calc(100vw - 2rem), 42rem);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  padding: 0;
+  background-color: var(--surface-elevated);
+  color: var(--ink);
+  box-shadow: var(--elevation-card-primary);
+}
+
+dialog.app-dialog::backdrop {
+  background-color: rgb(15 23 42 / 0.55);
+  backdrop-filter: blur(4px);
+}
+
+html.dark dialog.app-dialog::backdrop {
+  background-color: rgb(2 6 23 / 0.72);
+}
+
+dialog.app-dialog[open] {
+  animation: fade-in-up 200ms ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
