@@ -73,11 +73,101 @@ function buildExportFileName(schoolCode) {
   return `${safeCode} ${yyyy}${mm}${dd} ${hh}${min}.csv`;
 }
 
+const EXCEL_READ_OPTIONS = Object.freeze({
+  type: "array",
+  sheets: 0,
+  dense: true,
+  cellFormula: false,
+  cellHTML: false,
+  cellText: false,
+  cellDates: false,
+  cellNF: false,
+  cellStyles: false,
+});
+
+function yieldToBrowserFrame() {
+  return new Promise((resolve) => {
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(() => {
+        window.setTimeout(resolve, 0);
+      });
+      return;
+    }
+    window.setTimeout(resolve, 0);
+  });
+}
+
+function findHeaderIndex(headers, columnName) {
+  const target = columnName.toUpperCase();
+  return headers.findIndex(
+    (header) =>
+      header !== null &&
+      header !== undefined &&
+      String(header).trim().toUpperCase() === target,
+  );
+}
+
+function compactSpreadsheetRows(rows) {
+  if (!Array.isArray(rows) || rows.length < 2) {
+    return rows;
+  }
+
+  const headers = rows[0];
+  if (!Array.isArray(headers)) {
+    return rows;
+  }
+
+  const nameColIndex = findHeaderIndex(headers, TEMPLATE_HEADERS[0]);
+  if (nameColIndex === -1) {
+    return rows;
+  }
+
+  const yearColIndex = findHeaderIndex(headers, TEMPLATE_HEADERS[1]);
+  const classColIndex = findHeaderIndex(headers, TEMPLATE_HEADERS[2]);
+  const compacted = [[...TEMPLATE_HEADERS]];
+
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+    if (!Array.isArray(row) || row.length <= nameColIndex) {
+      continue;
+    }
+
+    const rawName = row[nameColIndex];
+    if (rawName === null || rawName === undefined) {
+      continue;
+    }
+
+    const cleanName = String(rawName).trim();
+    if (!cleanName) {
+      continue;
+    }
+
+    const rawYear =
+      yearColIndex !== -1 &&
+      yearColIndex < row.length &&
+      row[yearColIndex] !== null &&
+      row[yearColIndex] !== undefined
+        ? row[yearColIndex]
+        : "";
+    const rawClass =
+      classColIndex !== -1 &&
+      classColIndex < row.length &&
+      row[classColIndex] !== null &&
+      row[classColIndex] !== undefined
+        ? row[classColIndex]
+        : "";
+
+    compacted.push([cleanName, rawYear, rawClass]);
+  }
+
+  return compacted;
+}
+
 function parseCsvFile(file) {
   return new Promise((resolve, reject) => {
     Papa.parse(file, {
       header: false,
-      skipEmptyLines: true,
+      skipEmptyLines: "greedy",
       complete: (results) => {
         const rows = results && Array.isArray(results.data) ? results.data : [];
         const errors =
@@ -100,7 +190,7 @@ function parseCsvFile(file) {
         }
 
         resolve({
-          rows,
+          rows: compactSpreadsheetRows(rows),
           fileType: "csv",
           sheetName: null,
         });
@@ -119,10 +209,11 @@ function parseCsvFile(file) {
 async function parseExcelFile(file) {
   const buffer = await file.arrayBuffer();
   const data = new Uint8Array(buffer);
+  await yieldToBrowserFrame();
   let workbook;
 
   try {
-    workbook = XLSX.read(data, { type: "array" });
+    workbook = XLSX.read(data, EXCEL_READ_OPTIONS);
   } catch (err) {
     throw new Error(
       `Ralat Excel: ${err && err.message ? err.message : "gagal membaca fail Excel."}`,
@@ -147,6 +238,7 @@ async function parseExcelFile(file) {
   const rows = XLSX.utils.sheet_to_json(worksheet, {
     header: 1,
     blankrows: false,
+    raw: true,
   });
 
   if (!Array.isArray(rows) || rows.length === 0) {
@@ -156,7 +248,7 @@ async function parseExcelFile(file) {
   }
 
   return {
-    rows,
+    rows: compactSpreadsheetRows(rows),
     fileType: "excel",
     sheetName: firstSheetName,
   };
